@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI and RAG made easy</title>
+<meta name="claude:search" content="A beginner-friendly tutorial that explains AI, machine learning, generative AI, model training, tokens and context windows, embeddings, vector databases, RAG, re-ranking and fine-tuning in plain words. Readers try a live meaning map, a context window simulator and a metadata filter, then practise with interview questions, a scored quiz and a glossary. Deep green header, white sections, dark code blocks with copy buttons and coloured note boxes.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@700&family=Inter:wght@400;600&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+  --bg:light-dark(#ffffff,#0c1a17);--ink:light-dark(#10201c,#e8f1ee);--soft:light-dark(#4a5c57,#a9bcb6);
+  --green:#00463c;--lime:#e6f5c8;--coral:#ff6f59;--line:light-dark(#d9e3e0,#24403a);
+  --panel:light-dark(#f3f8f1,#12261f);--code:light-dark(#0f2622,#08130f);
+  --accent:light-dark(#00463c,#7fd6b8);--ok:#2e9e7a;--okt:light-dark(#1d7a5c,#5fd3a8);--coralt:light-dark(#b8402c,#ff8a78);
+  --blue:light-dark(#2a5f9e,#86b6ee);--bluesoft:light-dark(#e3ecf8,#16243a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,h4{font-family:"Inter Tight",Inter,system-ui,sans-serif;font-weight:700;line-height:1.08;margin:0 0 .5em}
+h1{font-size:clamp(32px,5vw,52px)}h2{font-size:clamp(26px,3.4vw,36px)}h3{font-size:20px;margin-top:1.4em}
+p{margin:0 0 1em;max-width:70ch}
+a{color:inherit}
+ul{padding-left:1.2em}li{margin:4px 0}
+code{font:14px/1.5 "JetBrains Mono",Consolas,monospace;overflow-wrap:anywhere}
+p code,li code,td code{background:var(--panel);padding:1px 5px;border-radius:4px}
+pre,.scroll{overflow-x:auto}.scroll a{flex:none}
+.band{padding-block:clamp(28px,4vw,64px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+section+section{border-top:1px solid var(--line)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:clamp(20px,3vw,40px);align-items:start}
+small.sample{color:var(--soft);font-size:13px}
+
+/* hero */
+.hero{background:var(--green);color:#fff}
+.hero p{color:var(--lime)}
+.hero .lead{font-size:18px;max-width:60ch}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0}
+.chips span{font-size:13px;padding:4px 12px;border-radius:99px;background:rgba(255,255,255,.12);color:var(--lime)}
+.hero small.sample{color:var(--lime);opacity:.8}
+.map svg{width:100%;display:block}
+.map svg text{font:13px Inter,system-ui,sans-serif;fill:#fff;stroke:none}
+.map svg .halo{paint-order:stroke;stroke:var(--green);stroke-width:4px;stroke-linejoin:round}
+.map svg .ax{stroke:rgba(255,255,255,.14)}
+.map svg .axl{fill:var(--lime);opacity:.85}
+.g0{fill:var(--lime);stroke:var(--lime)}.g1{fill:var(--coral);stroke:var(--coral)}.g2{fill:#9fd8c4;stroke:#9fd8c4}
+.map svg text.g0{fill:var(--lime)}.map svg text.g1{fill:var(--coral)}.map svg text.g2{fill:#9fd8c4}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+.tabs button[aria-pressed=true]{background:#fff;color:var(--green);border-color:#fff}
+.res{background:rgba(0,0,0,.22);border-radius:14px;padding:16px;color:var(--lime);font-size:15.5px}
+.res b{color:#fff}
+.res ol{margin:6px 0 10px;padding-left:22px}
+.res li{margin:4px 0}
+.meter{display:inline-block;height:8px;background:var(--lime);border-radius:4px;vertical-align:middle;margin:0 6px}
+.res small{opacity:.8;font-size:13px}
+
+/* nav */
+nav.scroll{display:flex;gap:6px;padding:10px max(5vw,16px);border-bottom:1px solid var(--line);background:var(--bg)}
+nav a{padding:10px 12px;border-radius:8px;text-decoration:none;white-space:nowrap;font-weight:600;font-size:15px}
+nav a:hover,nav a:focus-visible{background:var(--panel)}
+@media(min-width:900px){nav.scroll{position:sticky;top:0;z-index:5}}
+
+/* buttons */
+button{font:600 15px Inter,sans-serif;min-height:44px;padding:0 16px;border-radius:10px;cursor:pointer;border:2px solid currentColor;background:transparent;color:inherit}
+button:focus-visible,input:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+button:disabled{cursor:default}
+
+/* code */
+.code{position:relative;margin:12px 0 18px}
+.code pre{background:var(--code);color:#d9f3e8;border-radius:12px;padding:16px;padding-top:44px;margin:0;font-size:14px}
+.code button{position:absolute;top:8px;right:8px;min-height:32px;padding:0 12px;border:0;background:#1f4a42;color:#fff;font-size:13px}
+
+/* callouts */
+.call{border-left:4px solid var(--ok);background:var(--panel);padding:12px 16px;border-radius:0 10px 10px 0;margin:16px 0;max-width:72ch}
+.call .t{display:block;font-family:"Inter Tight",Inter,sans-serif;font-weight:700;color:var(--okt);margin-bottom:2px}
+.call p{margin:4px 0}
+.call.note{border-left-color:var(--blue);background:var(--bluesoft)}.call.note .t{color:var(--blue)}
+.call.warn{border-left-color:var(--coral)}.call.warn .t{color:var(--coralt)}
+
+/* analogy cards */
+.tea{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:14px;margin:16px 0}
+.tea div{background:var(--panel);border-radius:12px;padding:14px 16px;font-size:15.5px}
+.tea div b{display:block;font-family:"Inter Tight",Inter,sans-serif;font-size:18px;margin-bottom:4px}
+
+/* bars */
+.bars div{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr);gap:10px;align-items:center;margin:8px 0;font-size:15px}
+.bars i{display:block;height:28px;border-radius:6px;background:var(--green);color:#fff;font-style:normal;font-size:13px;padding:4px 8px;white-space:nowrap;overflow:visible}
+.bars i.c{background:var(--coral);color:#2b0a04}
+.bars i.ok{background:var(--ok)}
+
+/* numbered steps */
+ol.steps{list-style:none;padding:0;margin:16px 0;counter-reset:st}
+ol.steps>li{counter-increment:st;display:grid;grid-template-columns:40px minmax(0,1fr);gap:12px;padding:12px 0;border-top:1px dashed var(--line);margin:0}
+ol.steps>li::before{content:counter(st);font:700 18px "Inter Tight",Inter,sans-serif;color:var(--accent);background:var(--panel);width:34px;height:34px;border-radius:50%;display:grid;place-items:center}
+ol.steps.q>li::before{background:var(--green);color:#fff}
+ol.steps b{font-family:"Inter Tight",Inter,sans-serif}
+
+/* tables */
+table{border-collapse:collapse;width:100%;margin:10px 0 18px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:14px;color:var(--soft);font-weight:600}
+
+/* AI circles */
+.circles svg{width:100%;max-width:460px;display:block;margin:0 auto}
+.circles text{font-family:"Inter Tight",Inter,sans-serif}
+
+/* context window */
+.cbar{display:flex;height:46px;border-radius:10px;overflow:visible;background:var(--panel);position:relative;margin:14px 0 6px}
+.cbar span{display:block;height:100%;transition:width .25s}
+.cbar span:first-child{border-radius:10px 0 0 10px}
+.s1{background:#9aaba6}.s2{background:#6f8a83}.s3{background:var(--green)}.s4{background:var(--ok)}.s5{background:var(--lime);box-shadow:inset 0 0 0 2px var(--ok)}.s6{background:repeating-linear-gradient(45deg,var(--coral) 0 6px,transparent 6px 12px)}
+.limit{position:absolute;top:-8px;bottom:-8px;width:3px;background:var(--coral);border-radius:2px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;color:var(--soft);margin:10px 0}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.status{font-weight:600}
+input[type=range]{width:100%;height:44px;accent-color:var(--green)}
+
+/* vector db */
+.rec{border:2px solid var(--green);border-radius:12px;overflow:hidden;margin:12px 0}
+.rec div{padding:12px 16px;border-top:1px solid var(--line)}
+.rec div:first-child{border-top:0}
+.rec b{display:block;font-family:"Inter Tight",Inter,sans-serif;color:var(--accent)}
+.hits{list-style:none;padding:0;margin:12px 0}
+.hits li{padding:10px 14px;border:1px solid var(--line);border-radius:10px;margin:8px 0;transition:opacity .2s}
+.hits li.keep{border:2px solid var(--ok)}
+.hits li.out{opacity:.4;text-decoration:line-through}
+.hits small{display:block;color:var(--soft);font-size:13.5px}
+.chk{display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer;font-weight:600}
+.chk input{width:22px;height:22px;accent-color:var(--green)}
+
+/* rerank */
+.rank{list-style:none;padding:0;margin:8px 0;counter-reset:r}
+.rank li{counter-increment:r;padding:9px 12px 9px 46px;border:1px solid var(--line);border-radius:10px;margin:8px 0;position:relative;font-size:15px}
+.rank li::before{content:"#" counter(r);position:absolute;left:12px;color:var(--soft);font-weight:600}
+.rank li.good{border:2px solid var(--ok)}
+.rank li.skip{opacity:.5}
+.rank em{display:block;font-style:normal;color:var(--soft);font-size:13.5px}
+
+/* interview */
+details.iv{border:1px solid var(--line);border-radius:10px;padding:4px 16px;margin:10px 0}
+details.iv summary{cursor:pointer;font-weight:600;padding:10px 0;min-height:44px}
+details.iv[open]{background:var(--panel)}
+details.iv .ans p{margin:0 0 12px}
+.lvl{color:var(--accent)}
+
+/* quiz */
+.score{font:700 clamp(24px,3vw,32px) "Inter Tight",Inter,sans-serif}
+.qz{border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+.qz h4{font-size:18px;margin:0 0 10px;line-height:1.3}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opts button.right{background:var(--ok);border-color:var(--ok);color:#fff}
+.opts button.wrong{background:var(--coral);border-color:var(--coral);color:#2b0a04}
+.opts button:disabled:not(.right):not(.wrong){opacity:.5}
+.fb{margin:10px 0 0;font-size:15.5px}
+.qgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:14px;margin-top:18px}
+
+/* glossary */
+dl.gloss{display:grid;grid-template-columns:minmax(130px,220px) minmax(0,1fr);margin:16px 0;border-top:1px solid var(--line)}
+dl.gloss dt,dl.gloss dd{padding:10px 0;border-bottom:1px solid var(--line);margin:0}
+dl.gloss dt{font-family:"Inter Tight",Inter,sans-serif;font-weight:700;padding-right:14px}
+@media(max-width:560px){dl.gloss{grid-template-columns:minmax(0,1fr)}dl.gloss dt{border-bottom:0;padding-bottom:0}}
+
+.foot{background:var(--green);color:var(--lime)}
+.foot p{margin:0}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--soft)}.stack td:empty{display:none}.bars div{grid-template-columns:minmax(0,6.5em) minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<header class="band hero">
+  <div class="wrap grid2">
+    <div>
+      <h1>AI, embeddings and RAG, explained like you're chatting with a friend</h1>
+      <p class="lead">No maths degree needed. Step by step: what AI really is, how models learn, why they have a memory limit, and how companies build chatbots that answer from their own documents.</p>
+      <div class="chips"><span>Beginner friendly</span><span>8 topics</span><span>15 interview questions</span><span>10-question quiz</span><span>Glossary</span></div>
+      <p>Start with the map. Each dot is a sentence, placed by its <b style="color:#fff">meaning</b>. Pick a customer question and watch the computer find the closest sentences. That one idea, "close dots mean similar meaning", powers most of what follows.</p>
+      <p><small class="sample">Examples on this page use a made-up TV service's customer support desk.</small></p>
+    </div>
+    <figure class="map" style="margin:0">
+      <svg id="map" role="img" aria-label="Meaning map: sentences placed by how much they are about money and about TV signal"></svg>
+      <div class="tabs" id="qbtns" role="group" aria-label="Customer question"></div>
+      <div class="res" id="res" aria-live="polite"></div>
+    </figure>
+  </div>
+</header>
+
+<nav class="scroll" aria-label="Sections">
+  <a href="#ai">AI vs ML vs GenAI</a>
+  <a href="#training">Model training</a>
+  <a href="#context">Context window</a>
+  <a href="#embeddings">Embeddings</a>
+  <a href="#vectordb">Vector database</a>
+  <a href="#rag">RAG</a>
+  <a href="#rerank">Re-ranking</a>
+  <a href="#finetune">RAG vs fine-tuning</a>
+  <a href="#interview">Interview questions</a>
+  <a href="#quiz">Quiz</a>
+  <a href="#glossary">Glossary</a>
+</nav>
+
+<main>
+
+<section class="band" id="ai"><div class="wrap grid2">
+  <div>
+    <h2>AI, ML and generative AI are three circles, one inside the other</h2>
+    <p>People use these words as if they mean the same thing. They don't, but they are related. Every generative AI system is a machine learning system, and every machine learning system is a kind of AI. The reverse isn't true.</p>
+    <h3>AI: anything that acts smart</h3>
+    <p>The biggest circle. Any machine doing something that normally needs human thinking. It doesn't even have to learn: a rule written by a person counts, like <code>IF balance &lt; plan price THEN show "Recharge now"</code>.</p>
+    <p><b>Examples:</b> an ATM showing "insufficient balance", IBM's Deep Blue chess program, a phone menu that says "press 1 for billing".</p>
+    <h3>ML: learns patterns from data to predict</h3>
+    <p>Nobody writes the rules. You show the computer thousands of past examples with answers, and it finds the pattern itself. Its output is a prediction: a number or a label.</p>
+    <p><b>Examples:</b> Netflix guessing which show you'll like, Gmail's spam filter, Uber predicting arrival time, a telecom company predicting which customers are about to leave.</p>
+    <h3>Generative AI: learns from data to create</h3>
+    <p>A kind of machine learning that makes brand-new content: text, images, code, audio.</p>
+    <p><b>Examples:</b> ChatGPT, Claude and Gemini writing answers and code, Midjourney making pictures, GitHub Copilot finishing your code.</p>
+  </div>
+  <div>
+    <div class="circles">
+      <svg viewBox="0 0 400 400" role="img" aria-label="Three nested circles: AI contains machine learning, which contains generative AI">
+        <circle cx="200" cy="200" r="190" style="fill:var(--panel);stroke:var(--line);stroke-width:2"/>
+        <circle cx="200" cy="238" r="140" style="fill:var(--green)"/>
+        <circle cx="200" cy="278" r="88" style="fill:var(--coral)"/>
+        <text x="200" y="60" text-anchor="middle" style="font-size:24px;fill:var(--ink)">AI</text>
+        <text x="200" y="82" text-anchor="middle" style="font:14px Inter,sans-serif;fill:var(--soft)">rules or learning</text>
+        <text x="200" y="138" text-anchor="middle" style="font-size:20px;fill:#fff">Machine learning</text>
+        <text x="200" y="159" text-anchor="middle" style="font:14px Inter,sans-serif;fill:var(--lime)">learns to predict</text>
+        <text x="200" y="274" text-anchor="middle" style="font-size:20px;fill:#2b0a04">Generative AI</text>
+        <text x="200" y="296" text-anchor="middle" style="font:14px Inter,sans-serif;fill:#2b0a04">learns to create</text>
+      </svg>
+    </div>
+    <h3>Same message, three ways: "my recharge failed"</h3>
+    <div class="tea">
+      <div><b>AI rules</b>The message contains "recharge", so send the FAQ link.</div>
+      <div><b>ML</b>Predicts "billing issue, 92% sure" and routes it to the billing team.</div>
+      <div><b>Generative AI</b>Writes a full, personal reply explaining the refund timeline.</div>
+    </div>
+    <div class="call good"><span class="t">Remember</span><p>AI acts smart. ML learns to predict. Generative AI learns to create.</p></div>
+  </div>
+</div></section>
+
+<section class="band" id="training"><div class="wrap grid2">
+  <div>
+    <h2>Training means guessing, checking the mistake and adjusting, again and again</h2>
+    <p>Training is how a model learns. It works like a student with a practice book: try a question, check the answer key, see how wrong you were, adjust your thinking, repeat.</p>
+    <p>Inside every model are <b>parameters</b>, also called <b>weights</b>. Think of them as knobs. Training turns those knobs a little at a time until the model's guesses match the real answers.</p>
+    <h3>A tiny example: learning a cab fare</h3>
+    <p>We give a model past trips: 5 km cost ₹60, 10 km cost ₹120, 20 km cost ₹240. It has one knob, the price per km, and starts with a random guess. The bars show its guess for a 10 km trip, round by round.</p>
+    <div class="bars" aria-label="Predicted fare for 10 km in each round">
+      <div><span>Round 1: ₹5/km</span><i class="c" style="width:42%">₹50, ₹70 short</i></div>
+      <div><span>Round 2: ₹9/km</span><i class="c" style="width:75%">₹90, ₹30 short</i></div>
+      <div><span>Round 3: ₹11/km</span><i class="c" style="width:92%">₹110, ₹10 short</i></div>
+      <div><span>Round 4: ₹12/km</span><i class="ok" style="width:100%">₹120, correct</i></div>
+    </div>
+    <p>Nobody told the model "₹12 per km". It worked that out from the data. Big models do the same with <b>billions</b> of knobs. A chatbot learned by playing one game trillions of times: guess the next word, check, adjust.</p>
+  </div>
+  <div>
+    <table class="stack">
+      <thead><tr><th>Word</th><th>Plain meaning</th><th>In the cab example</th></tr></thead>
+      <tbody>
+        <tr><td>Training data</td><td>Examples to learn from</td><td>Past trips</td></tr>
+        <tr><td>Weight</td><td>A knob inside the model</td><td>Price per km</td></tr>
+        <tr><td>Prediction</td><td>The model's guess</td><td>₹90</td></tr>
+        <tr><td>Loss, or error</td><td>How wrong the guess was</td><td>₹30 short</td></tr>
+        <tr><td>Trained model</td><td>Knobs set correctly</td><td>₹12 per km</td></tr>
+      </tbody>
+    </table>
+    <h3>Training vs inference</h3>
+    <div class="tea">
+      <div><b>Training</b>Learning. The knobs change. Expensive, and happens rarely. A student studying for years.</div>
+      <div><b>Inference</b>Using the model. The knobs stay fixed. Every chat question. The student answering in the exam.</div>
+    </div>
+    <div class="call note"><span class="t">Note</span><p>When you chat with an AI, that's inference. The model is not learning from your chat.</p></div>
+    <div class="call good"><span class="t">Remember</span><p>Fine-tuning is extra training, so the knobs change. RAG is not training: the knobs stay the same and the model is just handed information.</p></div>
+  </div>
+</div></section>
+
+<section class="band" id="context"><div class="wrap grid2">
+  <div>
+    <h2>The context window is the model's desk, and the answer needs room on it too</h2>
+    <p>Models don't read words. They read <b>tokens</b>, small pieces of words. "Recharge failed yesterday" might become <code>Rech</code> <code>arge</code> <code>failed</code> <code>yesterday</code>. For English, one token is about three quarters of a word, so 100 tokens is about 75 words.</p>
+    <p>The <b>context window</b> is how many tokens the model can look at in one go. Picture a desk. Everything must fit on it at once: instructions, the chat so far, pasted documents, your question, and the answer the model writes.</p>
+    <ul>
+      <li><b>Input tokens</b>: everything you send in.</li>
+      <li><b>Output tokens</b>: what the model writes back.</li>
+      <li>Two limits: the whole window (input plus output), and a smaller cap on how long one answer can be.</li>
+    </ul>
+    <h3>When the desk is full</h3>
+    <p>It depends on the product. A strict API returns an error. Some systems start the answer but cut it off mid-sentence. Chat apps quietly drop or summarise old messages, which is why a long chat can "forget" what you said at the start.</p>
+    <div class="call warn"><span class="t">Warning: Hindi can cost more</span><p>The tokenizer learned mostly from English. Common English words are one token each, but Devanagari text gets cut into many smaller pieces. The same meaning can take two to four times the tokens: more cost, slower answers, and a window that fills faster.</p></div>
+  </div>
+  <div>
+    <h3 style="margin-top:0">Try it: a 100,000-token window</h3>
+    <p>Instructions take 2K tokens, chat history 8K, the question 1K, and you want a 5K answer. Slide to paste more documents.</p>
+    <label for="docs"><b>Documents pasted: <span id="docsv">40</span>K tokens</b></label>
+    <input type="range" id="docs" min="0" max="100" step="1" value="40">
+    <div class="cbar" id="cbar" aria-hidden="true"></div>
+    <div class="legend">
+      <span><i class="s1"></i>Instructions</span><span><i class="s2"></i>Chat history</span><span><i class="s3"></i>Documents</span><span><i class="s4"></i>Question</span><span><i class="s5"></i>Answer</span><span><i class="s6"></i>Answer that didn't fit</span><span><i style="background:var(--coral)"></i>Window limit</span>
+    </div>
+    <p class="status" id="cstat" aria-live="polite"></p>
+    <div class="call good"><span class="t">Remember</span><p>Token = piece of a word. Context window = desk size, shared by what goes in and what comes out.</p></div>
+  </div>
+</div></section>
+
+<section class="band" id="embeddings"><div class="wrap grid2">
+  <div>
+    <h2>Embeddings turn meaning into numbers, so close numbers mean close meaning</h2>
+    <p>An <b>embedding</b> is a list of numbers that describes what a piece of text means. Real embeddings have hundreds of numbers, but the idea is easiest with two. In the map at the top, each sentence got two scores: how much it's about money, and how much it's about the TV signal.</p>
+    <div class="code"><button data-copy>Copy</button><pre><code>"Recharge failed"       → [9, 1]
+"Payment not credited"  → [8, 2]   close: same meaning
+"No signal on TV"       → [1, 9]   far: different topic</code></pre></div>
+    <p>"Recharge failed" and "Payment not credited" share <b>zero words</b>, yet their numbers are close. A keyword search would never connect them. Embeddings do, because they compare meaning, not spelling.</p>
+    <h3>Semantic similarity: how close are these two?</h3>
+    <p>Measure the distance between two sentences on the map. Close gives a high score, like 0.95. Far gives a low score, like 0.10. Used for search: find the help articles closest to what the customer typed.</p>
+    <h3>Intent detection: which group is this in?</h3>
+    <p>Draw named groups on the map, like PAYMENT_ISSUE and SIGNAL_ISSUE, using a few example sentences for each. When a message arrives, see which group it lands in, then act: open the refund flow, or send it to the technical team.</p>
+  </div>
+  <div>
+    <table class="stack">
+      <thead><tr><th></th><th>Semantic similarity</th><th>Intent detection</th></tr></thead>
+      <tbody>
+        <tr><td>Question</td><td>Which things are close to this?</td><td>Which group is this in?</td></tr>
+        <tr><td>You get</td><td>A list of matches with scores</td><td>One label, then an action</td></tr>
+        <tr><td>Everyday version</td><td>"Songs that sound like this one"</td><td>"Is this song Bollywood or classical?"</td></tr>
+        <tr><td>Used for</td><td>Search, matching, duplicates</td><td>Chatbot routing, ticket tagging</td></tr>
+      </tbody>
+    </table>
+    <div class="call note"><span class="t">Note: how they connect</span><p>Intent detection uses similarity underneath. Similarity is the measuring tape; intent is a decision made with that tape. Try "I want to stop my plan" on the map: the closest dots are the similarity, their group is the intent.</p></div>
+    <div class="call good"><span class="t">Remember</span><p>Embedding = a sentence's address on a meaning map. Similarity = how far apart two addresses are. Intent = which neighbourhood you're standing in.</p></div>
+  </div>
+</div></section>
+
+<section class="band" id="vectordb"><div class="wrap grid2">
+  <div>
+    <h2>A vector database finds the closest meanings fast, and metadata filters out the wrong ones</h2>
+    <p>A normal database like MySQL is great at exact matches: <code>WHERE title = 'Recharge failed'</code>. It can't answer "which articles mean something close to this?" A <b>vector database</b> is built for exactly that.</p>
+    <h3>What it stores for each item</h3>
+    <div class="rec">
+      <div><b>The vector</b>The embedding numbers, like [9, 1, …]</div>
+      <div><b>The original text</b>"If your recharge failed, the amount is refunded within 3 days…"</div>
+      <div><b>Metadata</b>Labels about the item: language English, category billing, box HD, year 2026</div>
+    </div>
+    <h3>How it stays fast with millions of items</h3>
+    <p>Checking the distance to all 10 million items would be slow. So the database groups nearby items into neighbourhoods ahead of time, like a library shelving books by topic. A search jumps straight to the right shelf. This is <b>approximate nearest neighbour</b> search, or ANN: very fast, and almost always right.</p>
+    <p><b>Popular options:</b> Pinecone, Weaviate, Qdrant, Milvus, Chroma, or add-ons like pgvector for PostgreSQL, Elasticsearch, OpenSearch and MongoDB Atlas.</p>
+  </div>
+  <div>
+    <h3 style="margin-top:0">Try it: a Hindi-speaking customer with an SD box asks about a failed recharge</h3>
+    <p>Similarity search alone returns the three closest articles. Only one is right for this customer. Tick the filter to use the metadata.</p>
+    <label class="chk"><input type="checkbox" id="flt"> Only language = Hindi and box = SD</label>
+    <ul class="hits" id="hits"></ul>
+    <p class="status" id="fstat" aria-live="polite"></p>
+    <div class="call note"><span class="t">Note: like online shopping</span><p>Typing "comfortable running shoes" finds shoes by meaning. Ticking "size 9" and "under ₹3000" are the metadata filters. You use both together.</p></div>
+    <div class="call warn"><span class="t">Common trap</span><p>Users keep getting the 2022 policy instead of the 2026 one? Better embeddings won't help, because both mean the same thing. Filter on the year.</p></div>
+  </div>
+</div></section>
+
+<section class="band" id="rag"><div class="wrap">
+  <div class="grid2">
+    <div>
+      <h2>RAG looks things up first, then lets the AI write the answer</h2>
+      <p><b>RAG</b> stands for retrieval-augmented generation. <b>Retrieval</b>: find the right documents. <b>Augmented</b>: add them to the prompt. <b>Generation</b>: the AI writes the answer.</p>
+      <p>Why? A chatbot doesn't know your company's private plans, doesn't know last week's new offer, and may confidently make things up. You also can't paste 10,000 documents into its context window. RAG finds just the 3 to 5 relevant pieces and hands only those to the AI.</p>
+    </div>
+    <div class="call note" style="margin-top:0"><span class="t">Note: it's an open-book exam</span><p>Without RAG, the AI answers from memory and might guess. With RAG, it finds the right page first, then writes the answer from it. Preparing the book with an index is the <b>ingestion pipeline</b>. Finding the page during the exam is the <b>query pipeline</b>.</p></div>
+  </div>
+  <div class="grid2">
+    <div>
+      <h3>Ingestion pipeline: prepare the library</h3>
+      <p>Runs once, then again whenever documents change. No user involved.</p>
+      <ol class="steps">
+        <li><div><b>Collect</b> plan PDFs, refund policy, FAQ pages, setup guides.</div></li>
+        <li><div><b>Extract text</b>: pull out plain text, drop headers, footers and page numbers.</div></li>
+        <li><div><b>Chunk</b>: cut a 20-page policy into pieces of 1 to 2 paragraphs, with a little overlap.</div></li>
+        <li><div><b>Embed</b>: turn each chunk into numbers.</div></li>
+        <li><div><b>Store</b> the vector, the text and the metadata in the vector database.</div></li>
+      </ol>
+      <div class="call note"><span class="t">Note: why chunk?</span><p>A small piece has one clear meaning, so its embedding is sharp and easy to find. One embedding for a 20-page document is a blurry average of many topics. Small chunks also fit the window and cost fewer tokens. The overlap keeps an idea that sits on a cut line.</p></div>
+    </div>
+    <div>
+      <h3>Query pipeline: answer a question</h3>
+      <p>Runs live, every time someone asks.</p>
+      <ol class="steps q">
+        <li><div><b>Ask</b>: "Money got deducted but recharge didn't happen. When do I get it back?"</div></li>
+        <li><div><b>Embed</b> the question into numbers.</div></li>
+        <li><div><b>Search</b> for the closest chunks, with filters like year = 2026.</div></li>
+        <li><div><b>Pick</b> the top few chunks.</div></li>
+        <li><div><b>Build the prompt</b>: instructions + chunks + question.</div></li>
+        <li><div><b>Answer</b>: the AI writes the reply, and can show its source.</div></li>
+      </ol>
+    </div>
+  </div>
+  <div class="grid2">
+    <div>
+      <h3>What the prompt looks like</h3>
+      <div class="code"><button data-copy>Copy</button><pre><code>You are a support assistant. Answer ONLY using the
+information below. If the answer is not there, say
+"I don't know".
+
+Information:
+- Refunds for failed recharge are processed in 3 days.
+- Refunds go to the original payment method.
+
+Question: My money got deducted but recharge didn't
+happen. When will I get it back?</code></pre></div>
+    </div>
+    <div>
+      <h3>How it all connects</h3>
+      <table class="stack">
+        <thead><tr><th>Earlier idea</th><th>Its job in RAG</th></tr></thead>
+        <tbody>
+          <tr><td>Generative AI</td><td>Writes the final answer</td></tr>
+          <tr><td>Context window</td><td>The reason we send only the top chunks</td></tr>
+          <tr><td>Embeddings</td><td>Turn chunks and questions into numbers</td></tr>
+          <tr><td>Vector database</td><td>Stores chunks and finds the closest ones</td></tr>
+        </tbody>
+      </table>
+      <div class="call good"><span class="t">Remember</span><p>RAG = search + AI writer. A new plan launched today? Run the ingestion pipeline so the bot can find it.</p></div>
+    </div>
+  </div>
+</div></section>
+
+<section class="band" id="rerank"><div class="wrap grid2">
+  <div>
+    <h2>Re-ranking takes a careful second look at the search results</h2>
+    <p>Vector search is fast but rough. The question and each chunk were turned into numbers separately, and search only compares those numbers. It's like judging whether two people get along from their photos alone.</p>
+    <p>A <b>re-ranker</b> is a separate model that reads the question and a chunk <b>together</b>, side by side, and scores how well that chunk answers the question. Like a real interview: slower, but far more accurate.</p>
+    <h3>Search wide, then re-rank narrow</h3>
+    <p>Reading pairs one at a time is slow, so there are two stages.</p>
+    <div class="bars" aria-label="How many chunks are left at each stage">
+      <div><span>All chunks</span><i style="width:100%">10,000,000</i></div>
+      <div><span>Vector search</span><i style="width:42%">top 50, fast</i></div>
+      <div><span>Re-ranker</span><i class="ok" style="width:20%">best 3–5</i></div>
+    </div>
+    <div class="tea">
+      <div><b>Like hiring</b>HR screens 500 résumés quickly and keeps 50. The manager interviews those 50 and picks 3. Nobody interviews all 500, and nobody hires straight from a résumé.</div>
+    </div>
+    <div class="call warn"><span class="t">Common trap</span><p>The re-ranker can only reorder what it receives. If the right chunk is #12 and you fetched only 10, it never sees it. Fetch more in stage 1.</p></div>
+  </div>
+  <div>
+    <h3 style="margin-top:0">"How do I get a refund if I cancel my subscription?"</h3>
+    <div class="grid2" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:16px">
+      <div>
+        <p><b>Vector search order</b></p>
+        <ol class="rank">
+          <li>Refunds for failed recharge take 3 days <em>right word, wrong situation</em></li>
+          <li>To cancel your subscription, call customer care <em>no refund info</em></li>
+          <li>Refunds go to the original payment method <em>too general</em></li>
+          <li class="skip">How to change your plan</li>
+          <li class="skip">Recharge offers this month</li>
+          <li class="skip">Payment methods we accept</li>
+          <li class="good">On cancellation, refund is pro-rata for unused days <em>the real answer</em></li>
+        </ol>
+        <p><small class="sample">Only the top 3 go to the AI, so it never sees #7.</small></p>
+      </div>
+      <div>
+        <p><b>After the re-ranker</b></p>
+        <ol class="rank">
+          <li class="good">On cancellation, refund is pro-rata for unused days <em>score 0.96</em></li>
+          <li>Refunds go to the original payment method <em>score 0.71</em></li>
+          <li>Refunds for failed recharge take 3 days <em>score 0.32</em></li>
+        </ol>
+        <p><small class="sample">The right chunk is now #1, so the answer is right.</small></p>
+      </div>
+    </div>
+    <p><b>Trade-offs:</b> better answers and fewer made-up replies, for a little extra time (often a few hundred milliseconds) and a small extra cost per question. Popular re-rankers: Cohere Rerank, Voyage, Jina and the open-source BGE reranker.</p>
+  </div>
+</div></section>
+
+<section class="band" id="finetune"><div class="wrap grid2">
+  <div>
+    <h2>RAG adds knowledge, fine-tuning changes behaviour</h2>
+    <p>Both make an AI better for your company, in different ways. Imagine hiring a smart new support agent.</p>
+    <div class="tea">
+      <div><b>RAG</b>Hand them the company manual. They look things up when asked. Update the manual and they know at once, and can say which page they read.</div>
+      <div><b>Fine-tuning</b>Train them for two weeks with practice examples. They then naturally speak in the company's tone. If a fact changes, you train them again.</div>
+    </div>
+    <h3>Use RAG when</h3>
+    <p>Facts change often (prices, offers), you need to show the source, you have lots of private documents, or different users may see different data.</p>
+    <h3>Use fine-tuning when</h3>
+    <p>You need a fixed tone or style (like brand Hinglish), a fixed output format, a repeated task (like tagging tickets into 50 internal codes from 50,000 past examples), or a smaller, cheaper model that's great at one job.</p>
+    <div class="call warn"><span class="t">Common trap</span><p>"Let's fine-tune the model on our policy documents." Policies change, so you'd keep retraining, the model can mix up details, and it can't show a source. Use RAG for policies.</p></div>
+  </div>
+  <div>
+    <table class="stack">
+      <thead><tr><th></th><th>RAG</th><th>Fine-tuning</th></tr></thead>
+      <tbody>
+        <tr><td>Adds</td><td>Knowledge: what to say</td><td>Behaviour: how to say it</td></tr>
+        <tr><td>New information</td><td>Instant: re-run ingestion</td><td>Slow: train again</td></tr>
+        <tr><td>Shows a source</td><td>Yes</td><td>No</td></tr>
+        <tr><td>You need</td><td>Your documents</td><td>Many good example pairs</td></tr>
+        <tr><td>Changes the weights</td><td>No</td><td>Yes</td></tr>
+      </tbody>
+    </table>
+    <h3>The order most teams try</h3>
+    <ol class="steps">
+      <li><div><b>Better prompt.</b> Cheapest: just write clearer instructions.</div></li>
+      <li><div><b>RAG.</b> Add your knowledge.</div></li>
+      <li><div><b>Fine-tune.</b> Only if style, format or a task still isn't right.</div></li>
+    </ol>
+    <p>Many real bots use <b>both</b>: fine-tuned for brand tone and format, with RAG for today's prices and rules.</p>
+    <div class="call good"><span class="t">Remember</span><p>RAG = give them the book. Fine-tuning = train the person.</p></div>
+  </div>
+</div></section>
+
+<section class="band" id="interview"><div class="wrap">
+  <h2>Practise for the interview: answer out loud, then open the model answer</h2>
+  <p>Questions go from basic to tricky. Try two or three sentences before you peek.</p>
+  <div class="grid2">
+    <div id="iv1"></div>
+    <div id="iv2"></div>
+  </div>
+</div></section>
+
+<section class="band" id="quiz"><div class="wrap">
+  <h2>Check what stuck with a ten-question quiz</h2>
+  <p>Tap an answer to see right away whether you got it, and why.</p>
+  <div style="display:flex;flex-wrap:wrap;align-items:center;gap:14px"><span class="score" id="score">0 of 10</span><button type="button" id="reset">Start again</button></div>
+  <div class="qgrid" id="quizlist"></div>
+</div></section>
+
+<section class="band" id="glossary"><div class="wrap grid2">
+  <div>
+    <h2>Glossary</h2>
+    <p>Every term from this page, in one line each.</p>
+    <div class="call note"><span class="t">The whole story in one paragraph</span><p>A <b>generative AI</b> model is <b>trained</b> to predict the next word, but it can only read so much at once, its <b>context window</b>. So we cut company documents into chunks, turn them into <b>embeddings</b>, store them in a <b>vector database</b>, use <b>RAG</b> to fetch the closest ones for each question, sort them with <b>re-ranking</b>, and reach for <b>fine-tuning</b> only when the bot's style or task needs to change.</p></div>
+  </div>
+  <dl class="gloss" id="gloss"></dl>
+</div></section>
+
+</main>
+
+<footer class="band foot"><div class="wrap">
+  <p>A beginner's guide to AI, embeddings and RAG. The TV service, customers and support articles in the examples are made up for teaching.</p>
+</div></footer>
+
+<script>
+{
+/* ---------- data ---------- */
+const P=[
+ {t:'Recharge failed',x:9,y:1.1,g:0},{t:'Payment not credited',x:7.8,y:1.7,g:0},{t:'Money cut, no balance',x:8.7,y:2.9,g:0},
+ {t:'No signal on TV',x:1.2,y:9.2,g:1},{t:'Screen is blank',x:2.3,y:8.1,g:1},{t:'Dish cable loose',x:1.0,y:7.0,g:1},
+ {t:'Cancel my plan',x:4.5,y:4.3,g:2},{t:'Stop my connection',x:5.5,y:5.3,g:2},{t:'Deactivate account',x:4.1,y:5.7,g:2}];
+const G=[
+ {n:'PAYMENT_ISSUE',act:'open the refund flow',cx:8.4,cy:2,rx:1.5,ry:1.6},
+ {n:'SIGNAL_ISSUE',act:'send it to the technical team',cx:1.6,cy:8.1,rx:1.4,ry:1.7},
+ {n:'CANCEL_PLAN',act:'start the cancellation flow',cx:4.8,cy:5,rx:1.5,ry:1.3}];
+const GC=['var(--lime)','var(--coral)','#9fd8c4'];
+const Q=[
+ {t:'Money gone but recharge not done',x:8.3,y:2.2},
+ {t:'My TV shows nothing',x:1.9,y:8.7},
+ {t:'I want to stop my plan',x:4.9,y:4.8}];
+const HITS=[
+ {t:'Recharge failed? Your money comes back in 3 days.',m:'English · HD box · 2026',ok:false},
+ {t:'रिचार्ज फेल होने पर पैसा 3 दिन में वापस (HD बॉक्स)',m:'Hindi · HD box · 2026',ok:false},
+ {t:'रिचार्ज फेल होने पर पैसा 3 दिन में वापस (SD बॉक्स)',m:'Hindi · SD box · 2026',ok:true}];
+const IV=[
+ {lvl:'Basics',q:'What is the difference between AI, machine learning and generative AI? Give an example of each.',a:'They are nested circles. AI is any machine doing something that needs human-like thinking, even with hand-written rules, such as an ATM checking your balance. Machine learning is AI that learns patterns from data to predict, such as Netflix recommendations or a spam filter. Generative AI is machine learning that creates new content, such as ChatGPT or Claude writing text, or Midjourney making images.'},
+ {lvl:'Basics',q:'What is model training, and how is it different from inference?',a:'Training is how a model learns: it guesses, measures its error against the right answer, and adjusts its internal weights, repeated many times. Inference is using the trained model to answer questions; the weights do not change. Training is expensive and rare, while inference happens on every request.'},
+ {lvl:'Basics',q:'What is a token and what is a context window? What happens if you go over it?',a:'A token is a small piece of text, roughly three quarters of an English word. The context window is the maximum number of tokens the model can handle at once, input and output together, and there is usually a separate cap on output length. If you go over, a strict API returns an error, an answer may be cut off, or a chat app drops or summarises older messages.'},
+ {lvl:'Basics',q:'What is an embedding, and why is it better than keyword search?',a:'An embedding is a list of numbers that represents the meaning of text, so texts with similar meaning get similar numbers. Keyword search needs the same words; embedding search matches meaning. "Payment not credited" will find an article titled "Recharge failed" even though they share no words.'},
+ {lvl:'Basics',q:'What does a vector database store, and why do we need metadata?',a:'For each item it stores the vector, the original text and metadata such as language, product, date or access level. It finds the nearest vectors quickly using approximate nearest neighbour search. Metadata lets you filter results, for example only Hindi documents, only 2026 policies, or only what this user is allowed to see.'},
+ {lvl:'Basics',q:'Walk me through a RAG system from start to end.',a:'Ingestion runs offline: collect documents, extract clean text, split it into chunks, embed each chunk, and store vector, text and metadata in a vector database. The query pipeline runs live: embed the question, search the vector database with any filters, optionally re-rank, put the top chunks and the question into a prompt, and let the LLM write an answer, ideally with sources.'},
+ {lvl:'Scenarios',q:'Your bot keeps quoting the 2022 refund policy instead of the 2026 one. How do you fix it?',a:'Both versions mean nearly the same thing, so better embeddings will not help. Add a year or "active" field to the metadata and filter on it, or remove the old documents and re-run ingestion. Showing the source with its date also helps users and testers spot the problem.'},
+ {lvl:'Scenarios',q:'In long support chats, the bot forgets what the customer said at the start. Why, and what would you do?',a:'The chat grew past the context window, so older messages were dropped or squeezed. Keep a running summary of the conversation plus key facts, like account number and issue, and send those instead of the full history. Also keep instructions and pasted documents short.'},
+ {lvl:'Scenarios',q:'The correct document exists, but the bot still gives a wrong answer. How do you debug it?',a:'Check each step in order. Was the document ingested and chunked so the answer is not split across chunks? Did a metadata filter hide it? Did search return it, and at what rank? If it ranked too low, fetch more and add a re-ranker. If the right chunk reached the prompt, tighten the instructions so the model answers only from it.'},
+ {lvl:'Scenarios',q:'The business wants a bot that talks in brand Hinglish and always knows today\'s prices. What do you build?',a:'Both. Prices change, so they come from RAG over the latest price documents. Tone and format are behaviour: try clear prompt instructions first, and fine-tune on good example replies only if the prompt is not consistent enough.'},
+ {lvl:'Tricky',q:'Some models now have huge context windows. Why not paste all documents every time instead of using RAG?',a:'Cost and speed: you pay for every token on every question. Accuracy: models can miss details buried in a very long prompt. RAG also gives you access control through metadata, instant updates and clear sources. Big windows help, but they do not replace retrieval for large or changing document sets.'},
+ {lvl:'Tricky',q:'How do you choose a chunk size? What goes wrong if chunks are too small or too big?',a:'Too small and a chunk loses the context needed to answer, or the answer gets split. Too big and the embedding becomes a blurry mix of topics, search gets less precise and each chunk costs more tokens. A common start is a few hundred tokens with a small overlap, then test with real questions and adjust.'},
+ {lvl:'Tricky',q:'Why use two stages, vector search and then a re-ranker?',a:'Vector search compares question and chunk embeddings made separately, so it is fast enough for millions of chunks but rough. A re-ranker reads the question and each chunk together, which is accurate but slow. So fetch around 50 candidates quickly, re-rank them, and send the best 3 to 5 to the model.'},
+ {lvl:'Tricky',q:'Someone suggests fine-tuning the model on all company policies. What do you say?',a:'Use RAG for facts. Fine-tuned knowledge is hard to update, can be mixed up or invented, and cannot point to a source. Fine-tuning is for behaviour: tone, format or a specific task. If both are needed, combine them.'},
+ {lvl:'Tricky',q:'How would you check whether a RAG system is working well?',a:'Build a test set of real questions with known correct answers and source documents. Check retrieval: does the right chunk appear in the top results? Check answers: are they correct, based only on the retrieved text, and citing it? Track speed and cost per question too, and re-run the tests after every change.'}];
+const QZ=[
+ {q:'Netflix suggests your next show based on what you watched. Which is it?',o:['AI rules','Machine learning','Generative AI'],c:1,w:'It learned patterns from millions of viewers to predict what you\'ll like. Predicting is machine learning.'},
+ {q:'Claude writes a birthday poem for your friend. Which is it?',o:['AI rules','Machine learning','Generative AI'],c:2,w:'It created brand-new text. Creating is generative AI.'},
+ {q:'About how many English words fit in 100 tokens?',o:['About 25','About 75','About 400'],c:1,w:'One token is roughly three quarters of an English word.'},
+ {q:'Your window is 100K tokens. You send 98K and ask for a 5K answer. What happens?',o:['It fits fine','Error, or the answer gets cut off','The model reads faster'],c:1,w:'98K + 5K = 103K, which is over 100K. Only 2K is left for the answer.'},
+ {q:'"Recharge failed" and "Payment not credited" share no words. What does embedding search do?',o:['Finds them close in meaning','Finds nothing','Needs the exact same words'],c:0,w:'Embeddings compare meaning, so their numbers end up close.'},
+ {q:'Semantic similarity gives you a ___; intent detection gives you a ___.',o:['label; score','score; label','token; vector'],c:1,w:'Similarity says how close (a score). Intent says which group (a label).'},
+ {q:'Users keep getting the 2022 policy instead of the 2026 one. Best fix?',o:['Metadata filter on year','A bigger context window','Fine-tuning'],c:0,w:'Both policies mean the same thing, so filter on the year label.'},
+ {q:'A new plan launched today. Which RAG pipeline must run so the bot knows it?',o:['Ingestion','Query','Neither'],c:0,w:'The new document must be chunked, embedded and stored first.'},
+ {q:'Why don\'t we run the re-ranker on all 10 million chunks?',o:['It\'s too slow','It\'s less accurate','It can\'t read text'],c:0,w:'It reads question and chunk together, one pair at a time, so it\'s only used on the top ~50.'},
+ {q:'The bot must answer "What\'s today\'s price of the HD pack?" Which approach?',o:['RAG','Fine-tuning'],c:0,w:'Prices change, so look them up with RAG. Fine-tuning is for behaviour, not changing facts.'}];
+const GL=[
+ ['AI','Any machine doing something that normally needs human thinking, with rules or learning.'],
+ ['Machine learning (ML)','AI that learns patterns from past data to predict a number or a label.'],
+ ['Generative AI','Machine learning that creates new text, images, code or audio.'],
+ ['LLM','Large language model: a generative AI model trained on huge amounts of text, like Claude or ChatGPT.'],
+ ['Training','Guess, measure the error, adjust the weights, repeat.'],
+ ['Weights (parameters)','The knobs inside a model that store what it learned.'],
+ ['Inference','Using a trained model to answer. The weights don\'t change.'],
+ ['Token','A small piece of text the model reads; about ¾ of an English word.'],
+ ['Context window','How many tokens the model can handle at once, input and output together.'],
+ ['Embedding','A list of numbers that represents the meaning of text.'],
+ ['Semantic similarity','How close two texts are in meaning; gives a score.'],
+ ['Intent detection','Deciding which named group a message belongs to; gives a label.'],
+ ['Vector database','Stores embeddings with their text and metadata, and finds the closest ones fast.'],
+ ['Metadata','Labels on each item, like language, product or year, used to filter.'],
+ ['ANN','Approximate nearest neighbour: fast search that checks only the nearby neighbourhood.'],
+ ['Chunk','A small piece of a document, usually one or two paragraphs.'],
+ ['RAG','Retrieval-augmented generation: look up the right chunks, then let the AI answer from them.'],
+ ['Ingestion pipeline','Collect, extract, chunk, embed and store documents. Runs offline.'],
+ ['Query pipeline','Embed the question, search, build the prompt and answer. Runs live.'],
+ ['Re-ranker','A model that reads question and chunk together to score them precisely.'],
+ ['Fine-tuning','Extra training on your examples to change a model\'s behaviour.'],
+ ['Hallucination','When a model states something false with confidence.']];
+
+/* ---------- helpers ---------- */
+const $=id=>document.getElementById(id);
+let state={q:0,docs:40,flt:false,a:{}};
+
+/* ---------- meaning map ---------- */
+const svg=$('map');
+function draw(){
+  const w=svg.clientWidth||600,h=Math.round(Math.min(Math.max(w*.74,300),500));
+  const pl=40,pr=16,pt=16,pb=40;
+  const X=v=>pl+v/10*(w-pl-pr),Y=v=>h-pb-v/10*(h-pt-pb);
+  const sx=(w-pl-pr)/10,sy=(h-pt-pb)/10;
+  svg.setAttribute('viewBox',`0 0 ${w} ${h}`);svg.style.height=h+'px';
+  const q=Q[state.q];
+  const ranked=P.map(p=>({...p,d:Math.hypot(p.x-q.x,p.y-q.y)})).sort((a,b)=>a.d-b.d).slice(0,3);
+  let s='';
+  for(let i=0;i<=10;i+=2)s+=`<line class="ax" x1="${X(i)}" y1="${Y(0)}" x2="${X(i)}" y2="${Y(10)}"/><line class="ax" x1="${X(0)}" y1="${Y(i)}" x2="${X(10)}" y2="${Y(i)}"/>`;
+  s+=`<text class="axl" x="${X(10)}" y="${h-10}" text-anchor="end">More about money and payment →</text>`;
+  s+=`<text class="axl" transform="translate(16 ${Y(0)}) rotate(-90)">More about TV signal →</text>`;
+  G.forEach((g,i)=>{s+=`<ellipse class="g${i}" cx="${X(g.cx)}" cy="${Y(g.cy)}" rx="${g.rx*sx}" ry="${g.ry*sy}" style="fill-opacity:.1;stroke-dasharray:5 4;stroke-width:1.5"/>`;
+    s+=`<text class="g${i} halo" x="${X(g.cx)}" y="${Math.max(Y(g.cy)-g.ry*sy-6,14)}" text-anchor="middle" style="font-weight:600">${g.n}</text>`});
+  ranked.forEach(r=>{r.sc=Math.max(0,1-r.d/14.1).toFixed(2);
+    s+=`<line x1="${X(q.x)}" y1="${Y(q.y)}" x2="${X(r.x)}" y2="${Y(r.y)}" style="stroke:#fff;stroke-width:1.5;stroke-dasharray:3 3"/>`});
+  P.forEach(p=>{const right=p.x<6;s+=`<circle class="g${p.g}" cx="${X(p.x)}" cy="${Y(p.y)}" r="5.5"/><text class="halo" x="${X(p.x)+(right?10:-10)}" y="${Y(p.y)+4}" text-anchor="${right?'start':'end'}">${p.t}</text>`});
+  s+=`<circle cx="${X(q.x)}" cy="${Y(q.y)}" r="8" style="fill:var(--green);stroke:#fff;stroke-width:3"/>`;
+  s+=`<text class="halo" x="${X(q.x)}" y="${Y(q.y)+24}" text-anchor="middle" style="font-weight:600">Your question</text>`;
+  svg.innerHTML=s;
+  const gi=ranked[0].g,g=G[gi];
+  $('res').innerHTML=`<b>"${q.t}"</b> lands closest to:<ol>${ranked.map(r=>`<li>${r.t}<span class="meter" style="width:${Math.round(r.sc*80)}px"></span>${r.sc}</li>`).join('')}</ol>`+
+   `That's <b>similarity</b>. Those dots sit in the <b style="color:${GC[gi]}">${g.n}</b> group, so the <b>intent</b> is ${g.n} and the bot will ${g.act}.<br><small>Scores are simplified for teaching.</small>`;
+}
+function qbtns(){$('qbtns').innerHTML=Q.map((q,i)=>`<button type="button" data-q="${i}" aria-pressed="${i===state.q}">${q.t}</button>`).join('')}
+$('qbtns').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;state.q=+b.dataset.q;qbtns();draw()});
+const ro=new ResizeObserver(()=>draw());ro.observe(svg);
+
+/* ---------- context window ---------- */
+function ctx(){
+  const d=state.docs,used=11+d,room=100-used,ans=Math.max(0,Math.min(5,room)),cut=5-ans,S=120;
+  $('docs').value=d;$('docsv').textContent=d;
+  const seg=[[2,'s1'],[8,'s2'],[d,'s3'],[1,'s4'],[ans,'s5'],[cut,'s6']];
+  $('cbar').innerHTML=seg.map(([v,c])=>`<span class="${c}" style="width:${v/S*100}%"></span>`).join('')+`<div class="limit" style="left:${100/S*100}%"></div>`;
+  const st=$('cstat');
+  if(room>=5)st.textContent=`Fits. ${used}K input + 5K answer = ${used+5}K, under the 100K limit.`;
+  else if(room>0)st.textContent=`Tight. Only ${room}K is left, so the 5K answer gets cut off, or a strict API returns an error.`;
+  else st.textContent=`Too big. The input alone is ${used}K. The API returns an error, or a chat app drops older messages to make room.`;
+}
+$('docs').addEventListener('input',e=>{state.docs=+e.target.value;ctx()});
+
+/* ---------- vector filter ---------- */
+function hits(){
+  $('flt').checked=state.flt;
+  $('hits').innerHTML=HITS.map((h,i)=>`<li class="${state.flt?(h.ok?'keep':'out'):''}">#${i+1} ${h.t}<small>${h.m}</small></li>`).join('');
+  $('fstat').textContent=state.flt?'With the filter, only the Hindi + SD article is left. Every result now fits this customer.':'Without a filter, 2 of the 3 closest articles are wrong for this customer.';
+}
+$('flt').addEventListener('change',e=>{state.flt=e.target.checked;hits()});
+
+/* ---------- copy ---------- */
+for(const b of document.querySelectorAll('[data-copy]')){
+  b.addEventListener('click',async()=>{const text=b.parentElement.querySelector('pre').textContent;
+    try{await navigator.clipboard.writeText(text);b.textContent='Copied'}catch(_){b.textContent='Select and copy'}
+    setTimeout(()=>{b.textContent='Copy'},1600)});
+}
+
+/* ---------- interview ---------- */
+const ivHtml=list=>{let last='',o='';list.forEach(x=>{if(x.lvl!==last){o+=`<h3 class="lvl">${x.lvl}</h3>`;last=x.lvl}o+=`<details class="iv"><summary>${x.q}</summary><div class="ans"><p>${x.a}</p></div></details>`});return o};
+$('iv1').innerHTML=ivHtml(IV.slice(0,8));$('iv2').innerHTML=ivHtml(IV.slice(8));
+
+/* ---------- glossary ---------- */
+$('gloss').innerHTML=GL.map(([t,d])=>`<dt>${t}</dt><dd>${d}</dd>`).join('');
+
+/* ---------- quiz ---------- */
+function quiz(){
+  let n=0;
+  $('quizlist').innerHTML=QZ.map((x,i)=>{const a=state.a[i];if(a===x.c)n++;
+    return `<div class="qz"><h4>${i+1}. ${x.q}</h4><div class="opts">${x.o.map((o,j)=>{let c='';if(a!==undefined){if(j===x.c)c='right';else if(j===a)c='wrong'}return `<button type="button" data-i="${i}" data-j="${j}" class="${c}" ${a!==undefined?'disabled':''}>${o}</button>`}).join('')}</div>${a!==undefined?`<p class="fb"><b>${a===x.c?'Correct.':'Not quite.'}</b> ${x.w}</p>`:''}</div>`}).join('');
+  const done=Object.keys(state.a).length;
+  $('score').textContent=`${n} of ${QZ.length}`+(done===QZ.length?(n>=8?', great job':n>=5?', good start':', review the sections above and try again'):'');
+}
+$('quizlist').addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(!b)return;state.a[b.dataset.i]=+b.dataset.j;quiz()});
+$('reset').addEventListener('click',()=>{state.a={};quiz()});
+
+/* ---------- boot ---------- */
+function start(d){
+  state=Object.assign({q:0,docs:40,flt:false,a:{}},d||{});
+  qbtns();draw();ctx();hits();quiz();
+}
+const hot=window.claude?.hot;
+hot?.snapshot?.(()=>state);
+hot?.ready?hot.ready(start):start(hot?.data??{});
+}
+</script>
+</body>
+</html>
