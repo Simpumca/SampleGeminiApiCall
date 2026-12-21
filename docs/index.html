@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI learning tutorials</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root { --green: #00463c; --lime: #e6f5c8; --coral: #ff6f59; --ink: #1c2622; --muted: #55625c; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: Inter, system-ui, sans-serif; color: var(--ink); background: #fafbf8; line-height: 1.55; }
+  header { background: var(--green); color: #fff; padding: 56px 24px 48px; }
+  .wrap { max-width: 760px; margin: 0 auto; }
+  h1 { font-family: "Inter Tight", Inter, sans-serif; font-size: clamp(28px, 5vw, 40px); line-height: 1.15; margin: 0 0 12px; }
+  header p { margin: 0; color: var(--lime); font-size: 17px; }
+  main { padding: 32px 24px 56px; }
+  a.card { display: block; background: #fff; border: 1px solid #dfe5e1; border-left: 6px solid var(--green);
+           border-radius: 10px; padding: 20px 22px; margin-bottom: 16px; color: inherit; text-decoration: none; }
+  a.card:hover, a.card:focus-visible { border-left-color: var(--coral); box-shadow: 0 4px 14px rgba(0,0,0,.06); }
+  a.card h2 { font-family: "Inter Tight", Inter, sans-serif; font-size: 21px; margin: 0 0 6px; color: var(--green); }
+  a.card p { margin: 0; color: var(--muted); }
+  .tag { display: inline-block; background: var(--lime); color: var(--green); font-weight: 600; font-size: 13px;
+         border-radius: 99px; padding: 2px 10px; margin-bottom: 8px; }
+  footer { color: var(--muted); font-size: 14px; }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <h1>AI learning tutorials</h1>
+    <p>Easy pages that explain calling an AI model from .NET, step by step.</p>
+  </div>
+</header>
+<main class="wrap">
+  <a class="card" href="ai-rag-tutorial.html">
+    <span class="tag">Theory</span>
+    <h2>AI and RAG made easy</h2>
+    <p>AI, embeddings, vector databases, RAG and fine-tuning, with interview practice and a ten-question quiz.</p>
+  </a>
+  <a class="card" href="tutorial.html">
+    <span class="tag">Day 2 project</span>
+    <h2>Gemini support API in ASP.NET Core</h2>
+    <p>Click through how a request moves from the controller to Gemini and back: system prompt, JSON output, tools and error handling.</p>
+  </a>
+  <footer>Code: <a href="https://github.com/Simpumca/SampleGeminiApiCall">github.com/Simpumca/SampleGeminiApiCall</a></footer>
+</main>
+</body>
+</html>
